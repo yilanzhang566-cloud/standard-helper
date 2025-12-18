@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iAI标准助手</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #1890ff;
+            --primary-dark: #096dd9;
+            --primary-light: #e6f7ff;
+            --background-color: #ffffff;
+            --background-light: #fafafa;
+            --border-color: #f0f0f0;
+            --border-dark: #d9d9d9;
+            --text-primary: rgba(0, 0, 0, 0.85);
+            --text-secondary: rgba(0, 0, 0, 0.65);
+            --text-tertiary: rgba(0, 0, 0, 0.45);
+            --shadow-light: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-medium: 0 4px 12px rgba(0, 0, 0, 0.12);
+            --radius-sm: 4px;
+            --radius-md: 6px;
+            --radius-lg: 8px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-light);
+            color: var(--text-primary);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* 左侧导航栏 */
+        .sidebar {
+            width: 240px;
+            background-color: var(--background-color);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            height: 64px;
+            display: flex;
+            align-items: center;
+            padding: 0 var(--spacing-lg);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #1890ff 0%, #52c41a 100%);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            margin-right: var(--spacing-sm);
+        }
+
+        .logo-text {
+            font-size: 16px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: var(--spacing-lg) 0;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            height: 44px;
+            padding: 0 var(--spacing-lg);
+            margin-bottom: var(--spacing-sm);
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+            border-right: 3px solid var(--primary-color);
+        }
+
+        .nav-item i {
+            width: 20px;
+            margin-right: var(--spacing-md);
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .nav-item span {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* 右侧主内容区 */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-color: var(--background-light);
+        }
+
+        .content-area {
+            flex: 1;
+            padding: var(--spacing-lg);
+            overflow-y: auto;
+        }
+
+        /* 标准数据库页面 */
+        .database-section {
+            display: none;
+            height: 100%;
+        }
+
+        .database-section.active {
+            display: block;
+        }
+
+        .database-container {
+            background-color: var(--background-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-light);
+            padding: var(--spacing-xl);
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .database-filters {
+            display: flex;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-xl);
+            flex-wrap: wrap;
+        }
+
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background-color: var(--background-light);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .filter-item:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .filter-item.active {
+            background-color: var(--primary-light);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .standards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: var(--spacing-lg);
+        }
+
+        .standard-card {
+            background-color: var(--background-light);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-lg);
+            transition: all 0.2s;
+        }
+
+        .standard-card:hover {
+            border-color: var(--primary-color);
+            box-shadow: var(--shadow-light);
+        }
+
+        .standard-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .standard-code {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 15px;
+        }
+
+        .standard-type {
+            display: inline-block;
+            padding: 2px 8px;
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .standard-title {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-md);
+            line-height: 1.5;
+        }
+
+        .standard-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-tertiary);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .standard-download {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: var(--spacing-md);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .standard-size {
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+
+        .download-btn {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .download-btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        /* 查询标准页面（问答界面） */
+        .query-section {
+            display: none;
+            height: 100%;
+        }
+
+        .query-section.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--background-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-light);
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: var(--spacing-lg);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-lg);
+        }
+
+        /* 用户消息样式 */
+        .message-user {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .message-user .message-content {
+            background-color: var(--primary-light);
+            border-radius: var(--radius-md);
+            border-top-right-radius: 2px;
+            padding: var(--spacing-md);
+            max-width: 85%;
+            box-shadow: var(--shadow-light);
+        }
+
+        .message-user .message-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: var(--spacing-xs);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        .message-user .message-header i {
+            margin-right: var(--spacing-xs);
+        }
+
+        .message-user .message-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-primary);
+        }
+
+        /* AI消息样式 */
+        .message-ai {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .message-ai .message-content {
+            background-color: var(--background-light);
+            border-radius: var(--radius-md);
+            border-top-left-radius: 2px;
+            padding: var(--spacing-md);
+            max-width: 85%;
+            box-shadow: var(--shadow-light);
+        }
+
+        .message-ai .message-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: var(--spacing-xs);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .message-ai .message-header i {
+            margin-right: var(--spacing-xs);
+        }
+
+        .message-ai .message-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-md);
+        }
+
+        /* 标准信息展示 */
+        .standards-list {
+            margin: var(--spacing-md) 0;
+        }
+
+        .standard-item {
+            padding: var(--spacing-md);
+            background-color: var(--background-color);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .standard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .standard-code {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 15px;
+        }
+
+        .standard-type {
+            display: inline-block;
+            padding: 2px 8px;
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .standard-title {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .standard-parameters {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .parameter-item {
+            display: flex;
+            margin-bottom: var(--spacing-xs);
+            font-size: 13px;
+        }
+
+        .parameter-name {
+            min-width: 120px;
+            color: var(--text-tertiary);
+        }
+
+        .parameter-value {
+            font-weight: 500;
+        }
+
+        .parameter-condition {
+            margin-left: var(--spacing-md);
+            color: var(--text-tertiary);
+        }
+
+        .document-links {
+            margin-top: var(--spacing-md);
+            padding-top: var(--spacing-md);
+            border-top: 1px dashed var(--border-color);
+        }
+
+        .document-links h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: var(--spacing-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .document-link {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background-color: var(--background-light);
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 13px;
+            transition: all 0.2s;
+            margin-right: var(--spacing-sm);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .document-link:hover {
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+        }
+
+        .chat-input-area {
+            padding: var(--spacing-md) var(--spacing-lg);
+            background-color: var(--background-light);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .input-container {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border: 1px solid var(--border-dark);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            resize: none;
+            height: 80px;
+            line-height: 1.5;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+
+        .send-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            width: 80px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-xs);
+        }
+
+        .send-btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .quick-queries {
+            margin-top: var(--spacing-md);
+        }
+
+        .quick-queries h4 {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .query-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-xs);
+        }
+
+        .query-chip {
+            background-color: var(--background-color);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .query-chip:hover {
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        /* 历史查询页面 */
+        .history-section {
+            display: none;
+            height: 100%;
+        }
+
+        .history-section.active {
+            display: block;
+        }
+
+        .history-container {
+            background-color: var(--background-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-light);
+            padding: var(--spacing-xl);
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .history-item {
+            padding: var(--spacing-md);
+            background-color: var(--background-light);
+            border-radius: var(--radius-md);
+            border-left: 3px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .history-item:hover {
+            background-color: var(--primary-light);
+            border-left-color: var(--primary-color);
+        }
+
+        .history-item.recent {
+            border-left-color: var(--primary-color);
+        }
+
+        .history-query {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .history-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-xl);
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: var(--spacing-md);
+            color: var(--border-color);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+                flex-direction: row;
+                padding: 0;
+            }
+            
+            .logo {
+                height: 56px;
+                padding: 0 var(--spacing-md);
+                width: 200px;
+            }
+            
+            .nav-menu {
+                display: flex;
+                padding: 0;
+                flex: 1;
+            }
+            
+            .nav-item {
+                height: 56px;
+                padding: 0 var(--spacing-md);
+                margin-bottom: 0;
+                flex: 1;
+                justify-content: center;
+                flex-direction: column;
+            }
+            
+            .nav-item i {
+                margin-right: 0;
+                margin-bottom: 4px;
+            }
+            
+            .nav-item span {
+                font-size: 12px;
+            }
+            
+            .content-area {
+                padding: var(--spacing-md);
+            }
+            
+            .standards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .nav-item span {
+                font-size: 0;
+            }
+            
+            .nav-item i {
+                margin-bottom: 0;
+            }
+            
+            .database-container {
+                padding: var(--spacing-md);
+            }
+            
+            .history-container {
+                padding: var(--spacing-md);
+            }
+            
+            .database-filters {
+                flex-direction: column;
+                gap: var(--spacing-sm);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 左侧导航栏 -->
+    <div class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-brain"></i>
+            </div>
+            <div class="logo-text">iAI标准助手</div>
+        </div>
+        
+        <div class="nav-menu">
+            <div class="nav-item" data-section="database">
+                <i class="fas fa-database"></i>
+                <span>标准数据库</span>
+            </div>
+            <div class="nav-item active" data-section="query">
+                <i class="fas fa-search"></i>
+                <span>查询标准</span>
+            </div>
+            <div class="nav-item" data-section="history">
+                <i class="fas fa-history"></i>
+                <span>历史查询</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 右侧主内容区 -->
+    <div class="main-content">
+        <div class="content-area">
+            <!-- 标准数据库页面 -->
+            <div class="database-section" id="databaseSection">
+                <div class="database-container">
+                    <div class="database-filters">
+                        <div class="filter-item active" data-filter="all">
+                            <i class="fas fa-layer-group"></i>
+                            <span>全部标准</span>
+                        </div>
+                        <div class="filter-item" data-filter="national">
+                            <i class="fas fa-flag"></i>
+                            <span>国家标准</span>
+                        </div>
+                        <div class="filter-item" data-filter="military">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>军用标准</span>
+                        </div>
+                        <div class="filter-item" data-filter="international">
+                            <i class="fas fa-globe"></i>
+                            <span>国际标准</span>
+                        </div>
+                        <div class="filter-item" data-filter="industry">
+                            <i class="fas fa-industry"></i>
+                            <span>行业标准</span>
+                        </div>
+                    </div>
+                    
+                    <div class="standards-grid" id="standardsGrid">
+                        <!-- 标准卡片将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 查询标准页面（问答界面） -->
+            <div class="query-section active" id="querySection">
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <!-- 消息将通过JavaScript动态生成 -->
+                    </div>
+                    
+                    <div class="chat-input-area">
+                        <div class="input-container">
+                            <textarea class="chat-input" id="chatInput" placeholder="请输入您的查询问题，例如：我设计了一款连接器，工作电压为1000V，工作电流为30A，耐电压为5000V，我需要知道国家标准以及国家军用标准中，有哪些标准规定要求的最小爬电距离和最小电气间隙。按 Ctrl+Enter 发送"></textarea>
+                            <button class="send-btn" id="sendButton">
+                                <i class="fas fa-paper-plane"></i> 发送
+                            </button>
+                        </div>
+                        
+                        <div class="quick-queries">
+                            <h4>快速查询示例：</h4>
+                            <div class="query-chips">
+                                <div class="query-chip" data-query="连接器工作电压1000V，最小爬电距离要求">爬电距离要求</div>
+                                <div class="query-chip" data-query="GJB 1216A中关于连接器绝缘电阻的规定">GJB 1216A绝缘电阻</div>
+                                <div class="query-chip" data-query="GB/T 5095.2测试标准范围">GB/T 5095.2测试范围</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 历史查询页面 -->
+            <div class="history-section" id="historySection">
+                <div class="history-container">
+                    <div class="history-list" id="historyList">
+                        <!-- 历史记录将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 标准数据库数据
+        const standardDatabase = [
+            {
+                id: 1,
+                code: "GB/T 5095.2-2021",
+                type: "国家标准",
+                title: "电子设备用连接器 第2部分：试验和测量",
+                description: "规定了电子设备用连接器的试验和测量方法，包括电气、机械和环境试验。",
+                category: "national",
+                size: "2.4 MB",
+                pages: 56,
+                uploadDate: "2023-10-15"
+            },
+            {
+                id: 2,
+                code: "GJB 1216A-2020",
+                type: "国家军用标准",
+                title: "电连接器通用规范",
+                description: "军用电子设备用电连接器的通用要求，包括电气、机械、环境和可靠性要求。",
+                category: "military",
+                size: "3.1 MB",
+                pages: 72,
+                uploadDate: "2023-10-10"
+            },
+            {
+                id: 3,
+                code: "IEC 60512-1:2018",
+                type: "国际标准",
+                title: "电子设备连接器 试验和测量 第1部分：总规范",
+                description: "国际电工委员会关于电子设备连接器试验和测量的总规范。",
+                category: "international",
+                size: "2.8 MB",
+                pages: 64,
+                uploadDate: "2023-10-05"
+            },
+            {
+                id: 4,
+                code: "GB/T 5095.1-2021",
+                type: "国家标准",
+                title: "电子设备用连接器 第1部分：总规范",
+                description: "规定了电子设备用连接器的总则、分类、标志、包装、运输和贮存。",
+                category: "national",
+                size: "2.2 MB",
+                pages: 48,
+                uploadDate: "2023-09-28"
+            },
+            {
+                id: 5,
+                code: "GJB 5024-2003",
+                type: "国家军用标准",
+                title: "高电压电连接器通用规范",
+                description: "工作电压高于500V的电连接器的军用标准，包含特殊绝缘性能和间距规定。",
+                category: "military",
+                size: "3.5 MB",
+                pages: 68,
+                uploadDate: "2023-09-20"
+            },
+            {
+                id: 6,
+                code: "IEC 61076-2-001:2019",
+                type: "国际标准",
+                title: "电子设备用连接器 第2-001部分：圆形连接器详细规范",
+                description: "圆形连接器的详细规范，包括尺寸、性能和试验要求。",
+                category: "international",
+                size: "3.2 MB",
+                pages: 76,
+                uploadDate: "2023-09-15"
+            },
+            {
+                id: 7,
+                code: "SJ/T 10723-2016",
+                type: "行业标准",
+                title: "电子设备用矩形连接器技术条件",
+                description: "电子设备用矩形连接器的技术要求和试验方法。",
+                category: "industry",
+                size: "1.8 MB",
+                pages: 42,
+                uploadDate: "2023-09-10"
+            },
+            {
+                id: 8,
+                code: "GB/T 18290.2-2015",
+                type: "国家标准",
+                title: "无焊连接 第2部分：无焊压接连接 一般要求、试验方法和使用指南",
+                description: "无焊压接连接的一般要求、试验方法和使用指南。",
+                category: "national",
+                size: "2.6 MB",
+                pages: 52,
+                uploadDate: "2023-09-05"
+            }
+        ];
+
+        // 聊天历史数据
+        const chatHistory = [
+            {
+                id: 1,
+                sender: "user",
+                text: "我设计了一款连接器，工作电压为1000V，工作电流为30A，耐电压为5000V，我需要知道国家标准以及国家军用标准中，有哪些标准规定要求的最小爬电距离和最小电气间隙。",
+                time: "2023-10-15 14:30"
+            },
+            {
+                id: 2,
+                sender: "ai",
+                text: "根据您的查询，我已找到国家标准和军用标准中关于连接器最小爬电距离和最小电气间隙的规定。以下是相关标准的具体要求：",
+                time: "2023-10-15 14:32",
+                standards: [
+                    {
+                        code: "GB/T 5095.2-2021",
+                        type: "国家标准",
+                        title: "电子设备用连接器 第2部分：试验和测量",
+                        parameters: [
+                            { name: "最小爬电距离", value: "8.0 mm", condition: "工作电压1000V，污染等级2" },
+                            { name: "最小电气间隙", value: "6.5 mm", condition: "工作电压1000V，海拔≤2000m" },
+                            { name: "绝缘电阻", value: "≥1000 MΩ", condition: "测试电压500V DC" },
+                            { name: "耐电压", value: "5000V AC，1分钟", condition: "额定电压1000V" }
+                        ],
+                        documents: [
+                            { name: "GB_T 5095.2-2021.pdf", size: "2.4 MB" }
+                        ]
+                    },
+                    {
+                        code: "GJB 1216A-2020",
+                        type: "国家军用标准",
+                        title: "电连接器通用规范",
+                        parameters: [
+                            { name: "最小爬电距离", value: "10.0 mm", condition: "工作电压1000V，军用环境" },
+                            { name: "最小电气间隙", value: "8.0 mm", condition: "工作电压1000V，军用环境" },
+                            { name: "绝缘电阻", value: "≥5000 MΩ", condition: "测试电压500V DC" },
+                            { name: "耐电压", value: "6000V AC，1分钟", condition: "额定电压1000V，军用等级" }
+                        ],
+                        documents: [
+                            { name: "GJB 1216A-2020.pdf", size: "3.1 MB" }
+                        ]
+                    }
+                ]
+            }
+        ];
+        
+        // 历史查询数据
+        const queryHistory = [
+            {
+                id: 1,
+                query: "连接器工作电压1000V，最小爬电距离要求",
+                date: "2023-10-15",
+                time: "14:30"
+            },
+            {
+                id: 2,
+                query: "国军标GJB 1216A中关于连接器绝缘电阻的规定",
+                date: "2023-10-10",
+                time: "11:20"
+            },
+            {
+                id: 3,
+                query: "IEC 60512连接器机械寿命测试标准",
+                date: "2023-10-05",
+                time: "09:45"
+            },
+            {
+                id: 4,
+                query: "汽车连接器防水等级测试国家标准",
+                date: "2023-09-28",
+                time: "16:15"
+            },
+            {
+                id: 5,
+                query: "高电压连接器军用标准GJB 5024",
+                date: "2023-09-20",
+                time: "14:30"
+            },
+            {
+                id: 6,
+                query: "矩形连接器行业标准SJ/T 10723",
+                date: "2023-09-10",
+                time: "10:20"
+            }
+        ];
+        
+        // DOM元素
+        const navItems = document.querySelectorAll('.nav-item');
+        const sections = {
+            database: document.getElementById('databaseSection'),
+            query: document.getElementById('querySection'),
+            history: document.getElementById('historySection')
+        };
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendButton = document.getElementById('sendButton');
+        const queryChips = document.querySelectorAll('.query-chip');
+        const historyList = document.getElementById('historyList');
+        const standardsGrid = document.getElementById('standardsGrid');
+        const filterItems = document.querySelectorAll('.filter-item');
+        
+        // 初始化函数
+        function init() {
+            // 显示初始页面内容
+            displayStandardDatabase('all');
+            displayChatHistory();
+            displayQueryHistory();
+            
+            // 设置事件监听器
+            setupEventListeners();
+        }
+        
+        // 显示标准数据库
+        function displayStandardDatabase(filter = 'all') {
+            standardsGrid.innerHTML = '';
+            
+            let filteredStandards = standardDatabase;
+            
+            if (filter !== 'all') {
+                filteredStandards = standardDatabase.filter(standard => standard.category === filter);
+            }
+            
+            if (filteredStandards.length === 0) {
+                standardsGrid.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-folder-open"></i>
+                        <p>暂无相关标准文档</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            filteredStandards.forEach(standard => {
+                const standardElement = document.createElement('div');
+                standardElement.className = 'standard-card';
+                
+                standardElement.innerHTML = `
+                    <div class="standard-card-header">
+                        <div class="standard-code">${standard.code}</div>
+                        <span class="standard-type">${standard.type}</span>
+                    </div>
+                    <div class="standard-title">${standard.title}</div>
+                    <div class="standard-description" style="font-size: 13px; color: var(--text-tertiary); margin-bottom: var(--spacing-md);">
+                        ${standard.description}
+                    </div>
+                    <div class="standard-meta">
+                        <div>${standard.pages}页</div>
+                        <div>上传于 ${standard.uploadDate}</div>
+                    </div>
+                    <div class="standard-download">
+                        <div class="standard-size">${standard.size}</div>
+                        <button class="download-btn" data-id="${standard.id}">
+                            <i class="fas fa-download"></i> 下载
+                        </button>
+                    </div>
+                `;
+                
+                standardsGrid.appendChild(standardElement);
+            });
+        }
+        
+        // 显示聊天历史
+        function displayChatHistory() {
+            chatMessages.innerHTML = '';
+            
+            if (chatHistory.length === 0) {
+                chatMessages.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-comments"></i>
+                        <h3>开始您的标准查询</h3>
+                        <p>输入您的问题，iAI标准助手将为您查找相关标准</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            chatHistory.forEach(message => {
+                if (message.sender === 'user') {
+                    // 用户消息
+                    const userMessageElement = document.createElement('div');
+                    userMessageElement.className = 'message-user';
+                    
+                    userMessageElement.innerHTML = `
+                        <div class="message-content">
+                            <div class="message-header">
+                                <i class="fas fa-user"></i> 您
+                            </div>
+                            <div class="message-text">${message.text}</div>
+                        </div>
+                    `;
+                    
+                    chatMessages.appendChild(userMessageElement);
+                } else if (message.sender === 'ai') {
+                    // AI消息
+                    const aiMessageElement = document.createElement('div');
+                    aiMessageElement.className = 'message-ai';
+                    
+                    let standardsContent = '';
+                    if (message.standards && message.standards.length > 0) {
+                        message.standards.forEach(standard => {
+                            let parametersContent = '';
+                            standard.parameters.forEach(param => {
+                                parametersContent += `
+                                    <div class="parameter-item">
+                                        <div class="parameter-name">${param.name}</div>
+                                        <div class="parameter-value">${param.value}</div>
+                                        <div class="parameter-condition">${param.condition}</div>
+                                    </div>
+                                `;
+                            });
+                            
+                            let documentsContent = '';
+                            if (standard.documents && standard.documents.length > 0) {
+                                let documentLinks = '';
+                                standard.documents.forEach(doc => {
+                                    documentLinks += `
+                                        <a href="#" class="document-link" title="下载 ${doc.name}" data-download="${doc.name}">
+                                            <i class="fas fa-file-pdf"></i>
+                                            ${doc.name} (${doc.size})
+                                        </a>
+                                    `;
+                                });
+                                
+                                documentsContent = `
+                                    <div class="document-links">
+                                        <h4><i class="fas fa-download"></i> 标准文档下载</h4>
+                                        ${documentLinks}
+                                    </div>
+                                `;
+                            }
+                            
+                            standardsContent += `
+                                <div class="standard-item">
+                                    <div class="standard-header">
+                                        <div class="standard-code">${standard.code}</div>
+                                        <span class="standard-type">${standard.type}</span>
+                                    </div>
+                                    <div class="standard-title">${standard.title}</div>
+                                    <div class="standard-parameters">
+                                        ${parametersContent}
+                                    </div>
+                                    ${documentsContent}
+                                </div>
+                            `;
+                        });
+                        
+                        standardsContent = `<div class="standards-list">${standardsContent}</div>`;
+                    }
+                    
+                    aiMessageElement.innerHTML = `
+                        <div class="message-content">
+                            <div class="message-header">
+                                <i class="fas fa-robot"></i> iAI标准助手
+                            </div>
+                            <div class="message-text">${message.text}</div>
+                            ${standardsContent}
+                        </div>
+                    `;
+                    
+                    chatMessages.appendChild(aiMessageElement);
+                }
+            });
+            
+            // 滚动到底部
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // 显示查询历史
+        function displayQueryHistory() {
+            historyList.innerHTML = '';
+            
+            if (queryHistory.length === 0) {
+                historyList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <p>暂无查询记录</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            queryHistory.forEach(item => {
+                const historyElement = document.createElement('div');
+                historyElement.className = `history-item ${item.id <= 3 ? 'recent' : ''}`;
+                
+                historyElement.innerHTML = `
+                    <div class="history-query">${item.query}</div>
+                    <div class="history-meta">
+                        <div>${item.date}</div>
+                        <div>${item.time}</div>
+                    </div>
+                `;
+                
+                // 点击历史记录重新查询
+                historyElement.addEventListener('click', () => {
+                    // 切换到查询标准页面
+                    navItems.forEach(item => item.classList.remove('active'));
+                    document.querySelector('[data-section="query"]').classList.add('active');
+                    
+                    Object.values(sections).forEach(section => section.classList.remove('active'));
+                    sections.query.classList.add('active');
+                    
+                    // 填充查询输入框
+                    chatInput.value = item.query;
+                    chatInput.focus();
+                });
+                
+                historyList.appendChild(historyElement);
+            });
+        }
+        
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 导航菜单点击事件
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const sectionId = this.getAttribute('data-section');
+                    
+                    // 更新导航激活状态
+                    navItems.forEach(item => item.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // 显示对应内容区域
+                    Object.values(sections).forEach(section => section.classList.remove('active'));
+                    sections[sectionId].classList.add('active');
+                });
+            });
+            
+            // 数据库筛选点击事件
+            filterItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const filter = this.getAttribute('data-filter');
+                    
+                    // 更新筛选激活状态
+                    filterItems.forEach(item => item.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // 显示筛选后的标准
+                    displayStandardDatabase(filter);
+                });
+            });
+            
+            // 发送消息事件
+            sendButton.addEventListener('click', sendMessage);
+            
+            chatInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && e.ctrlKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            // 快速查询点击事件
+            queryChips.forEach(chip => {
+                chip.addEventListener('click', function() {
+                    const query = this.getAttribute('data-query');
+                    chatInput.value = query;
+                    sendMessage();
+                });
+            });
+        }
+        
+        // 发送消息
+        function sendMessage() {
+            const messageText = chatInput.value.trim();
+            
+            if (!messageText) {
+                showNotification('请输入查询问题');
+                chatInput.focus();
+                return;
+            }
+            
+            // 添加用户消息
+            const userMessage = {
+                id: chatHistory.length + 1,
+                sender: 'user',
+                text: messageText,
+                time: getCurrentTime()
+            };
+            
+            chatHistory.push(userMessage);
+            
+            // 清空输入框
+            chatInput.value = '';
+            
+            // 重新显示聊天记录
+            displayChatHistory();
+            
+            // 模拟AI响应
+            setTimeout(() => {
+                let aiResponse;
+                
+                // 根据查询内容生成不同的响应
+                if (messageText.includes('爬电距离') || messageText.includes('电气间隙')) {
+                    aiResponse = {
+                        id: chatHistory.length + 1,
+                        sender: 'ai',
+                        text: '根据您的查询，我已找到国家标准和军用标准中关于连接器最小爬电距离和最小电气间隙的规定。以下是相关标准的具体要求：',
+                        time: getCurrentTime(),
+                        standards: [
+                            {
+                                code: "GB/T 5095.2-2021",
+                                type: "国家标准",
+                                title: "电子设备用连接器 第2部分：试验和测量",
+                                parameters: [
+                                    { name: "最小爬电距离", value: "8.0 mm", condition: "工作电压1000V，污染等级2" },
+                                    { name: "最小电气间隙", value: "6.5 mm", condition: "工作电压1000V，海拔≤2000m" }
+                                ],
+                                documents: [
+                                    { name: "GB_T 5095.2-2021.pdf", size: "2.4 MB" }
+                                ]
+                            },
+                            {
+                                code: "GJB 1216A-2020",
+                                type: "国家军用标准",
+                                title: "电连接器通用规范",
+                                parameters: [
+                                    { name: "最小爬电距离", value: "10.0 mm", condition: "工作电压1000V，军用环境" },
+                                    { name: "最小电气间隙", value: "8.0 mm", condition: "工作电压1000V，军用环境" }
+                                ],
+                                documents: [
+                                    { name: "GJB 1216A-2020.pdf", size: "3.1 MB" }
+                                ]
+                            }
+                        ]
+                    };
+                } else {
+                    aiResponse = {
+                        id: chatHistory.length + 1,
+                        sender: 'ai',
+                        text: '我已收到您的查询，正在从标准数据库中检索相关信息。根据初步分析，我找到了以下相关标准要求：',
+                        time: getCurrentTime(),
+                        standards: [
+                            {
+                                code: "GB/T 5095.1-2021",
+                                type: "国家标准",
+                                title: "电子设备用连接器 第1部分：总规范",
+                                parameters: [
+                                    { name: "绝缘电阻", value: "≥1000 MΩ", condition: "测试电压500V DC" },
+                                    { name: "耐电压", value: "5000V AC，1分钟", condition: "额定电压1000V" }
+                                ],
+                                documents: [
+                                    { name: "GB_T 5095.1-2021.pdf", size: "2.2 MB" }
+                                ]
+                            }
+                        ]
+                    };
+                }
+                
+                chatHistory.push(aiResponse);
+                displayChatHistory();
+                
+                // 添加到查询历史
+                const newHistoryItem = {
+                    id: queryHistory.length + 1,
+                    query: messageText.substring(0, 60) + (messageText.length > 60 ? '...' : ''),
+                    date: new Date().toISOString().split('T')[0],
+                    time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+                };
+                
+                queryHistory.unshift(newHistoryItem);
+                displayQueryHistory();
+                
+            }, 1000);
+        }
+        
+        // 获取当前时间
+        function getCurrentTime() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${hours}:${minutes}`;
+        }
+        
+        // 显示通知
+        function showNotification(message) {
+            // 创建通知元素
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                bottom: 24px;
+                right: 24px;
+                background: var(--primary-color);
+                color: white;
+                padding: 12px 16px;
+                border-radius: var(--radius-md);
+                box-shadow: var(--shadow-medium);
+                z-index: 1000;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                animation: slideIn 0.3s ease;
+                font-size: 14px;
+            `;
+            
+            notification.innerHTML = `
+                <i class="fas fa-check-circle"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // 3秒后移除通知
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+            
+            // 添加CSS动画
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(100%); opacity: 0; }
+                }
+            `;
+            
+            document.head.appendChild(style);
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
