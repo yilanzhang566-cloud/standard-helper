@@ -939,6 +939,93 @@
             color: var(--border-color);
         }
 
+        /* 文件预览模态框专用样式 */
+        .file-preview-modal {
+            background-color: var(--background-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-medium);
+            width: 90%;
+            max-width: 1000px;
+            max-height: 90vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .preview-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: auto;
+            padding: var(--spacing-md);
+            background-color: var(--background-light);
+            border-radius: var(--radius-md);
+            min-height: 400px;
+        }
+
+        .preview-placeholder {
+            text-align: center;
+            color: var(--text-tertiary);
+        }
+
+        .preview-placeholder i {
+            font-size: 64px;
+            margin-bottom: var(--spacing-md);
+            color: var(--border-dark);
+        }
+
+        .preview-container img {
+            max-width: 100%;
+            max-height: 70vh;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-light);
+        }
+
+        .preview-container embed,
+        .preview-container iframe {
+            width: 100%;
+            height: 70vh;
+            border: none;
+            border-radius: var(--radius-sm);
+        }
+
+        .preview-container pre {
+            width: 100%;
+            height: 70vh;
+            overflow: auto;
+            padding: var(--spacing-md);
+            background-color: white;
+            border-radius: var(--radius-sm);
+            text-align: left;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .preview-meta {
+            padding: var(--spacing-md);
+            border-top: 1px solid var(--border-color);
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .meta-item {
+            display: flex;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .meta-label {
+            min-width: 80px;
+            color: var(--text-tertiary);
+        }
+
         /* 响应式设计 */
         @media (max-width: 768px) {
             body {
@@ -1034,6 +1121,11 @@
             }
             
             .file-manager-modal {
+                width: 95%;
+                max-height: 90vh;
+            }
+            
+            .file-preview-modal {
                 width: 95%;
                 max-height: 90vh;
             }
@@ -1202,6 +1294,42 @@
         </div>
     </div>
 
+    <!-- 文件预览模态框 -->
+    <div class="modal-overlay" id="filePreviewModal">
+        <div class="file-preview-modal">
+            <div class="modal-header">
+                <h3 id="previewFileName">文件预览</h3>
+                <div class="modal-actions">
+                    <button class="table-action-btn" id="downloadPreviewBtn" title="下载">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="modal-close" id="previewModalCloseBtn">
+                        <i class="fas fa-times"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-content">
+                <div class="preview-container" id="previewContainer">
+                    <!-- 预览内容将动态加载到这里 -->
+                    <div class="preview-placeholder">
+                        <i class="fas fa-file-alt"></i>
+                        <p>加载预览中...</p>
+                    </div>
+                </div>
+                <div class="preview-meta" id="previewMeta">
+                    <!-- 文件元信息将动态加载到这里 -->
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="action-btn secondary" id="closePreviewBtn">
+                    关闭
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         // 本地存储键名
         const STORAGE_KEY = 'iAI_standards_database';
@@ -1321,6 +1449,9 @@
                 
                 standardElement.innerHTML = `
                     <div class="file-actions">
+                        <button class="file-action-btn preview-file" data-index="${index}" title="预览">
+                            <i class="fas fa-eye"></i>
+                        </button>
                         <button class="file-action-btn edit-file" data-index="${index}" title="编辑">
                             <i class="fas fa-edit"></i>
                         </button>
@@ -1365,6 +1496,26 @@
                     e.stopPropagation();
                     const index = this.getAttribute('data-index');
                     editStandardFile(index);
+                });
+            });
+            
+            document.querySelectorAll('.preview-file').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const index = this.getAttribute('data-index');
+                    const standard = standardDatabase[index];
+                    
+                    // 构造文件数据对象
+                    const fileData = {
+                        name: standard.code || standard.fileName,
+                        type: standard.fileType || 'application/pdf',
+                        size: standard.size,
+                        uploadDate: standard.uploadDate,
+                        description: standard.description,
+                        category: standard.type || '未分类'
+                    };
+                    
+                    openFilePreview(fileData);
                 });
             });
             
@@ -1479,6 +1630,9 @@
                     <td>${file.uploadDate || '未知日期'}</td>
                     <td>
                         <div class="file-actions-cell">
+                            <button class="table-action-btn preview-file-table" data-index="${index}" title="预览">
+                                <i class="fas fa-eye"></i>
+                            </button>
                             <button class="table-action-btn edit-file-table" data-index="${index}" title="编辑">
                                 <i class="fas fa-edit"></i>
                             </button>
@@ -1504,6 +1658,25 @@
                 btn.addEventListener('click', function() {
                     const index = this.getAttribute('data-index');
                     editStandardFile(index);
+                });
+            });
+            
+            // 为表格预览按钮绑定事件
+            document.querySelectorAll('.preview-file-table').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = this.getAttribute('data-index');
+                    const file = standardDatabase[index];
+                    
+                    const fileData = {
+                        name: file.code || file.fileName,
+                        type: file.fileType || 'application/pdf',
+                        size: file.size,
+                        uploadDate: file.uploadDate,
+                        description: file.description,
+                        category: file.type || '未分类'
+                    };
+                    
+                    openFilePreview(fileData);
                 });
             });
         }
@@ -1728,6 +1901,112 @@
             });
         }
         
+        // 核心函数：根据文件类型生成预览内容
+        function generateFilePreview(fileData, containerId, metaContainerId) {
+            const container = document.getElementById(containerId);
+            const metaContainer = document.getElementById(metaContainerId);
+            const fileName = fileData.name || '未命名文件';
+            const fileExt = fileName.split('.').pop().toLowerCase();
+            
+            // 填充文件元信息
+            metaContainer.innerHTML = `
+                <div class="meta-item">
+                    <div class="meta-label">文件名：</div>
+                    <div>${fileName}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">文件类型：</div>
+                    <div>${fileData.category || '未分类'}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">文件大小：</div>
+                    <div>${fileData.size || '未知大小'}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">上传时间：</div>
+                    <div>${fileData.uploadDate || '未知日期'}</div>
+                </div>
+                ${fileData.description ? `
+                <div class="meta-item">
+                    <div class="meta-label">描述：</div>
+                    <div>${fileData.description}</div>
+                </div>
+                ` : ''}
+            `;
+            
+            // 根据文件类型生成不同的预览内容
+            if (fileExt === 'pdf' || fileData.type === 'application/pdf') {
+                // PDF预览 - 使用示例PDF（实际应用中应使用实际文件URL）
+                const embed = document.createElement('embed');
+                // 这里使用一个示例PDF URL，实际应用中应替换为实际文件URL
+                embed.src = 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf';
+                embed.type = 'application/pdf';
+                embed.width = '100%';
+                embed.height = '100%';
+                container.innerHTML = '';
+                container.appendChild(embed);
+            } else if (['jpg', 'jpeg', 'png', 'gif'].includes(fileExt)) {
+                // 图片预览
+                container.innerHTML = `
+                    <div style="text-align: center;">
+                        <i class="fas fa-image" style="font-size: 48px; color: var(--text-tertiary); margin-bottom: var(--spacing-md);"></i>
+                        <p>图片文件预览</p>
+                        <p style="font-size: 12px; color: var(--text-tertiary); margin-top: var(--spacing-sm);">
+                            在实际应用中，这里会显示图片预览
+                        </p>
+                    </div>
+                `;
+            } else if (['doc', 'docx'].includes(fileExt)) {
+                // Word文档预览 - 使用微软在线服务
+                const iframe = document.createElement('iframe');
+                // 示例Word文档URL
+                iframe.src = 'https://view.officeapps.live.com/op/embed.aspx?src=https%3A%2F%2Ffile-examples.com%2Fwp-content%2Fuploads%2F2017%2F02%2Ffile-sample_100kB.doc';
+                iframe.width = '100%';
+                iframe.height = '100%';
+                container.innerHTML = '';
+                container.appendChild(iframe);
+            } else {
+                // 不支持预览的格式
+                container.innerHTML = `
+                    <div class="preview-placeholder">
+                        <i class="fas fa-file-download"></i>
+                        <h4>不支持在线预览</h4>
+                        <p>该文件格式不支持直接在线预览，您可以下载到本地后查看。</p>
+                        <p style="font-size:12px; margin-top:10px;">文件类型: ${fileExt.toUpperCase()}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // 打开预览模态框的函数
+        function openFilePreview(fileData) {
+            const modal = document.getElementById('filePreviewModal');
+            const fileNameElement = document.getElementById('previewFileName');
+            
+            // 设置文件名
+            fileNameElement.textContent = `预览: ${fileData.name || '标准文件'}`;
+            
+            // 设置下载按钮（实际应用中应使用实际文件URL）
+            const downloadBtn = document.getElementById('downloadPreviewBtn');
+            downloadBtn.style.display = 'flex';
+            downloadBtn.onclick = function() {
+                showNotification(`开始下载: ${fileData.name || '标准文件'}`);
+                // 在实际应用中，这里应该触发文件下载
+            };
+            
+            // 生成预览
+            generateFilePreview(fileData, 'previewContainer', 'previewMeta');
+            
+            // 显示模态框
+            modal.classList.add('active');
+        }
+
+        // 关闭预览模态框的函数
+        function closeFilePreview() {
+            const modal = document.getElementById('filePreviewModal');
+            modal.classList.remove('active');
+        }
+        
         // 设置事件监听器
         function setupEventListeners() {
             // 导航菜单点击事件
@@ -1841,6 +2120,15 @@
                     chatInput.value = query;
                     sendMessage();
                 });
+            });
+            
+            // 预览模态框关闭事件
+            document.getElementById('previewModalCloseBtn').addEventListener('click', closeFilePreview);
+            document.getElementById('closePreviewBtn').addEventListener('click', closeFilePreview);
+            document.getElementById('filePreviewModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeFilePreview();
+                }
             });
         }
         
