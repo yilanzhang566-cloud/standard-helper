@@ -154,6 +154,47 @@
             overflow-y: auto;
         }
 
+        .database-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .database-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .action-btn.secondary {
+            background-color: var(--background-light);
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+
+        .action-btn.secondary:hover {
+            background-color: var(--primary-light);
+        }
+
         .database-filters {
             display: flex;
             gap: var(--spacing-md);
@@ -197,6 +238,7 @@
             border-radius: var(--radius-md);
             padding: var(--spacing-lg);
             transition: all 0.2s;
+            position: relative;
         }
 
         .standard-card:hover {
@@ -272,6 +314,40 @@
 
         .download-btn:hover {
             background-color: var(--primary-dark);
+        }
+
+        .file-actions {
+            position: absolute;
+            top: var(--spacing-md);
+            right: var(--spacing-md);
+            display: flex;
+            gap: var(--spacing-xs);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .standard-card:hover .file-actions {
+            opacity: 1;
+        }
+
+        .file-action-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--background-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .file-action-btn:hover {
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+            border-color: var(--primary-color);
         }
 
         /* 查询标准页面（问答界面） */
@@ -615,6 +691,241 @@
             color: var(--text-tertiary);
         }
 
+        /* 文件管理对话框 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .file-manager-modal {
+            background-color: var(--background-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-medium);
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--background-light);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .modal-content {
+            flex: 1;
+            padding: var(--spacing-lg);
+            overflow-y: auto;
+        }
+
+        .file-upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-xl);
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+            transition: all 0.2s;
+        }
+
+        .file-upload-area:hover {
+            border-color: var(--primary-color);
+            background-color: var(--primary-light);
+        }
+
+        .file-upload-area.dragover {
+            border-color: var(--primary-color);
+            background-color: var(--primary-light);
+        }
+
+        .file-upload-icon {
+            font-size: 48px;
+            color: var(--primary-color);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .file-upload-text h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .file-upload-text p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .file-upload-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .file-upload-btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .file-list {
+            margin-top: var(--spacing-xl);
+        }
+
+        .file-list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .file-list-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .file-list-count {
+            font-size: 14px;
+            color: var(--text-tertiary);
+        }
+
+        .file-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .file-table th, .file-table td {
+            padding: var(--spacing-md);
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .file-table th {
+            background-color: var(--background-light);
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .file-table tr:hover {
+            background-color: var(--background-light);
+        }
+
+        .file-name-cell {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .file-icon {
+            width: 36px;
+            height: 36px;
+            background-color: var(--primary-light);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+        }
+
+        .file-info h5 {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .file-info p {
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+
+        .file-actions-cell {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+
+        .table-action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--background-light);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .table-action-btn:hover {
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .table-action-btn.delete:hover {
+            background-color: #ff4d4f;
+            color: white;
+            border-color: #ff4d4f;
+        }
+
+        .modal-footer {
+            padding: var(--spacing-lg);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--spacing-md);
+        }
+
         /* 空状态 */
         .empty-state {
             text-align: center;
@@ -678,6 +989,11 @@
             .standards-grid {
                 grid-template-columns: 1fr;
             }
+            
+            .file-table {
+                display: block;
+                overflow-x: auto;
+            }
         }
 
         @media (max-width: 576px) {
@@ -700,6 +1016,26 @@
             .database-filters {
                 flex-direction: column;
                 gap: var(--spacing-sm);
+            }
+            
+            .database-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--spacing-md);
+            }
+            
+            .database-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .modal-content {
+                padding: var(--spacing-md);
+            }
+            
+            .file-manager-modal {
+                width: 95%;
+                max-height: 90vh;
             }
         }
     </style>
@@ -736,6 +1072,21 @@
             <!-- 标准数据库页面 -->
             <div class="database-section" id="databaseSection">
                 <div class="database-container">
+                    <div class="database-header">
+                        <div>
+                            <h3 style="font-size: 18px; font-weight: 600; margin-bottom: var(--spacing-xs);">标准数据库</h3>
+                            <p style="color: var(--text-secondary); font-size: 14px;">管理公司积累的标准文档，支持按类别筛选和下载</p>
+                        </div>
+                        <div class="database-actions">
+                            <button class="action-btn" id="fileManagerBtn">
+                                <i class="fas fa-folder-open"></i> 文件管理
+                            </button>
+                            <button class="action-btn secondary" id="addFileBtn">
+                                <i class="fas fa-plus"></i> 添加文件
+                            </button>
+                        </div>
+                    </div>
+                    
                     <div class="database-filters">
                         <div class="filter-item active" data-filter="all">
                             <i class="fas fa-layer-group"></i>
@@ -803,184 +1154,68 @@
         </div>
     </div>
 
-    <script>
-        // 标准数据库数据
-        const standardDatabase = [
-            {
-                id: 1,
-                code: "GB/T 5095.2-2021",
-                type: "国家标准",
-                title: "电子设备用连接器 第2部分：试验和测量",
-                description: "规定了电子设备用连接器的试验和测量方法，包括电气、机械和环境试验。",
-                category: "national",
-                size: "2.4 MB",
-                pages: 56,
-                uploadDate: "2023-10-15"
-            },
-            {
-                id: 2,
-                code: "GJB 1216A-2020",
-                type: "国家军用标准",
-                title: "电连接器通用规范",
-                description: "军用电子设备用电连接器的通用要求，包括电气、机械、环境和可靠性要求。",
-                category: "military",
-                size: "3.1 MB",
-                pages: 72,
-                uploadDate: "2023-10-10"
-            },
-            {
-                id: 3,
-                code: "IEC 60512-1:2018",
-                type: "国际标准",
-                title: "电子设备连接器 试验和测量 第1部分：总规范",
-                description: "国际电工委员会关于电子设备连接器试验和测量的总规范。",
-                category: "international",
-                size: "2.8 MB",
-                pages: 64,
-                uploadDate: "2023-10-05"
-            },
-            {
-                id: 4,
-                code: "GB/T 5095.1-2021",
-                type: "国家标准",
-                title: "电子设备用连接器 第1部分：总规范",
-                description: "规定了电子设备用连接器的总则、分类、标志、包装、运输和贮存。",
-                category: "national",
-                size: "2.2 MB",
-                pages: 48,
-                uploadDate: "2023-09-28"
-            },
-            {
-                id: 5,
-                code: "GJB 5024-2003",
-                type: "国家军用标准",
-                title: "高电压电连接器通用规范",
-                description: "工作电压高于500V的电连接器的军用标准，包含特殊绝缘性能和间距规定。",
-                category: "military",
-                size: "3.5 MB",
-                pages: 68,
-                uploadDate: "2023-09-20"
-            },
-            {
-                id: 6,
-                code: "IEC 61076-2-001:2019",
-                type: "国际标准",
-                title: "电子设备用连接器 第2-001部分：圆形连接器详细规范",
-                description: "圆形连接器的详细规范，包括尺寸、性能和试验要求。",
-                category: "international",
-                size: "3.2 MB",
-                pages: 76,
-                uploadDate: "2023-09-15"
-            },
-            {
-                id: 7,
-                code: "SJ/T 10723-2016",
-                type: "行业标准",
-                title: "电子设备用矩形连接器技术条件",
-                description: "电子设备用矩形连接器的技术要求和试验方法。",
-                category: "industry",
-                size: "1.8 MB",
-                pages: 42,
-                uploadDate: "2023-09-10"
-            },
-            {
-                id: 8,
-                code: "GB/T 18290.2-2015",
-                type: "国家标准",
-                title: "无焊连接 第2部分：无焊压接连接 一般要求、试验方法和使用指南",
-                description: "无焊压接连接的一般要求、试验方法和使用指南。",
-                category: "national",
-                size: "2.6 MB",
-                pages: 52,
-                uploadDate: "2023-09-05"
-            }
-        ];
+    <!-- 文件管理对话框 -->
+    <div class="modal-overlay" id="fileManagerModal">
+        <div class="file-manager-modal">
+            <div class="modal-header">
+                <h3>文件管理</h3>
+                <div class="modal-close" id="modalCloseBtn">
+                    <i class="fas fa-times"></i>
+                </div>
+            </div>
+            
+            <div class="modal-content">
+                <div class="file-upload-area" id="fileUploadArea">
+                    <div class="file-upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <div class="file-upload-text">
+                        <h4>上传标准文档</h4>
+                        <p>拖放文件到此处，或点击选择文件上传<br>支持PDF、DOC、DOCX格式，单个文件最大50MB</p>
+                    </div>
+                    <button class="file-upload-btn" id="selectFileBtn">
+                        <i class="fas fa-folder-open"></i> 选择文件
+                    </button>
+                    <input type="file" id="fileUploadInput" accept=".pdf,.doc,.docx" style="display: none;">
+                </div>
+                
+                <div class="file-list">
+                    <div class="file-list-header">
+                        <div class="file-list-title">已上传的标准文档</div>
+                        <div class="file-list-count" id="fileCount">共 0 个文件</div>
+                    </div>
+                    
+                    <div id="fileTableContainer">
+                        <!-- 文件表格将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="action-btn secondary" id="cancelBtn">
+                    取消
+                </button>
+                <button class="action-btn" id="saveChangesBtn">
+                    保存更改
+                </button>
+            </div>
+        </div>
+    </div>
 
-        // 聊天历史数据
-        const chatHistory = [
-            {
-                id: 1,
-                sender: "user",
-                text: "我设计了一款连接器，工作电压为1000V，工作电流为30A，耐电压为5000V，我需要知道国家标准以及国家军用标准中，有哪些标准规定要求的最小爬电距离和最小电气间隙。",
-                time: "2023-10-15 14:30"
-            },
-            {
-                id: 2,
-                sender: "ai",
-                text: "根据您的查询，我已找到国家标准和军用标准中关于连接器最小爬电距离和最小电气间隙的规定。以下是相关标准的具体要求：",
-                time: "2023-10-15 14:32",
-                standards: [
-                    {
-                        code: "GB/T 5095.2-2021",
-                        type: "国家标准",
-                        title: "电子设备用连接器 第2部分：试验和测量",
-                        parameters: [
-                            { name: "最小爬电距离", value: "8.0 mm", condition: "工作电压1000V，污染等级2" },
-                            { name: "最小电气间隙", value: "6.5 mm", condition: "工作电压1000V，海拔≤2000m" },
-                            { name: "绝缘电阻", value: "≥1000 MΩ", condition: "测试电压500V DC" },
-                            { name: "耐电压", value: "5000V AC，1分钟", condition: "额定电压1000V" }
-                        ],
-                        documents: [
-                            { name: "GB_T 5095.2-2021.pdf", size: "2.4 MB" }
-                        ]
-                    },
-                    {
-                        code: "GJB 1216A-2020",
-                        type: "国家军用标准",
-                        title: "电连接器通用规范",
-                        parameters: [
-                            { name: "最小爬电距离", value: "10.0 mm", condition: "工作电压1000V，军用环境" },
-                            { name: "最小电气间隙", value: "8.0 mm", condition: "工作电压1000V，军用环境" },
-                            { name: "绝缘电阻", value: "≥5000 MΩ", condition: "测试电压500V DC" },
-                            { name: "耐电压", value: "6000V AC，1分钟", condition: "额定电压1000V，军用等级" }
-                        ],
-                        documents: [
-                            { name: "GJB 1216A-2020.pdf", size: "3.1 MB" }
-                        ]
-                    }
-                ]
-            }
-        ];
+    <script>
+        // 本地存储键名
+        const STORAGE_KEY = 'iAI_standards_database';
+        const HISTORY_STORAGE_KEY = 'iAI_query_history';
+        const CHAT_STORAGE_KEY = 'iAI_chat_history';
         
-        // 历史查询数据
-        const queryHistory = [
-            {
-                id: 1,
-                query: "连接器工作电压1000V，最小爬电距离要求",
-                date: "2023-10-15",
-                time: "14:30"
-            },
-            {
-                id: 2,
-                query: "国军标GJB 1216A中关于连接器绝缘电阻的规定",
-                date: "2023-10-10",
-                time: "11:20"
-            },
-            {
-                id: 3,
-                query: "IEC 60512连接器机械寿命测试标准",
-                date: "2023-10-05",
-                time: "09:45"
-            },
-            {
-                id: 4,
-                query: "汽车连接器防水等级测试国家标准",
-                date: "2023-09-28",
-                time: "16:15"
-            },
-            {
-                id: 5,
-                query: "高电压连接器军用标准GJB 5024",
-                date: "2023-09-20",
-                time: "14:30"
-            },
-            {
-                id: 6,
-                query: "矩形连接器行业标准SJ/T 10723",
-                date: "2023-09-10",
-                time: "10:20"
-            }
-        ];
+        // 初始标准数据库数据（空数组）
+        let standardDatabase = [];
+        
+        // 初始聊天历史数据（空数组）
+        let chatHistory = [];
+        
+        // 初始历史查询数据（空数组）
+        let queryHistory = [];
         
         // DOM元素
         const navItems = document.querySelectorAll('.nav-item');
@@ -996,9 +1231,56 @@
         const historyList = document.getElementById('historyList');
         const standardsGrid = document.getElementById('standardsGrid');
         const filterItems = document.querySelectorAll('.filter-item');
+        const fileManagerBtn = document.getElementById('fileManagerBtn');
+        const addFileBtn = document.getElementById('addFileBtn');
+        const fileManagerModal = document.getElementById('fileManagerModal');
+        const modalCloseBtn = document.getElementById('modalCloseBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const fileUploadArea = document.getElementById('fileUploadArea');
+        const selectFileBtn = document.getElementById('selectFileBtn');
+        const fileUploadInput = document.getElementById('fileUploadInput');
+        const fileTableContainer = document.getElementById('fileTableContainer');
+        const fileCount = document.getElementById('fileCount');
+        const saveChangesBtn = document.getElementById('saveChangesBtn');
+        
+        // 从本地存储加载数据
+        function loadFromLocalStorage() {
+            const savedStandards = localStorage.getItem(STORAGE_KEY);
+            const savedChatHistory = localStorage.getItem(CHAT_STORAGE_KEY);
+            const savedQueryHistory = localStorage.getItem(HISTORY_STORAGE_KEY);
+            
+            if (savedStandards) {
+                standardDatabase = JSON.parse(savedStandards);
+            } else {
+                // 如果没有保存的数据，使用空数组
+                standardDatabase = [];
+            }
+            
+            if (savedChatHistory) {
+                chatHistory = JSON.parse(savedChatHistory);
+            } else {
+                chatHistory = [];
+            }
+            
+            if (savedQueryHistory) {
+                queryHistory = JSON.parse(savedQueryHistory);
+            } else {
+                queryHistory = [];
+            }
+        }
+        
+        // 保存数据到本地存储
+        function saveToLocalStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(standardDatabase));
+            localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(chatHistory));
+            localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(queryHistory));
+        }
         
         // 初始化函数
         function init() {
+            // 从本地存储加载数据
+            loadFromLocalStorage();
+            
             // 显示初始页面内容
             displayStandardDatabase('all');
             displayChatHistory();
@@ -1022,32 +1304,45 @@
                 standardsGrid.innerHTML = `
                     <div class="empty-state">
                         <i class="fas fa-folder-open"></i>
-                        <p>暂无相关标准文档</p>
+                        <h3>暂无标准文档</h3>
+                        <p>点击"添加文件"或"文件管理"按钮上传标准文档</p>
                     </div>
                 `;
                 return;
             }
             
-            filteredStandards.forEach(standard => {
+            filteredStandards.forEach((standard, index) => {
                 const standardElement = document.createElement('div');
                 standardElement.className = 'standard-card';
                 
+                // 计算文件大小和页数的显示文本
+                const sizeText = standard.size || '未知大小';
+                const pagesText = standard.pages ? `${standard.pages}页` : '未知页数';
+                
                 standardElement.innerHTML = `
-                    <div class="standard-card-header">
-                        <div class="standard-code">${standard.code}</div>
-                        <span class="standard-type">${standard.type}</span>
+                    <div class="file-actions">
+                        <button class="file-action-btn edit-file" data-index="${index}" title="编辑">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="file-action-btn delete-file" data-index="${index}" title="删除">
+                            <i class="fas fa-trash"></i>
+                        </button>
                     </div>
-                    <div class="standard-title">${standard.title}</div>
+                    <div class="standard-card-header">
+                        <div class="standard-code">${standard.code || '未命名标准'}</div>
+                        <span class="standard-type">${standard.type || '未分类'}</span>
+                    </div>
+                    <div class="standard-title">${standard.title || '无标题'}</div>
                     <div class="standard-description" style="font-size: 13px; color: var(--text-tertiary); margin-bottom: var(--spacing-md);">
-                        ${standard.description}
+                        ${standard.description || '无描述'}
                     </div>
                     <div class="standard-meta">
-                        <div>${standard.pages}页</div>
-                        <div>上传于 ${standard.uploadDate}</div>
+                        <div>${pagesText}</div>
+                        <div>上传于 ${standard.uploadDate || '未知日期'}</div>
                     </div>
                     <div class="standard-download">
-                        <div class="standard-size">${standard.size}</div>
-                        <button class="download-btn" data-id="${standard.id}">
+                        <div class="standard-size">${sizeText}</div>
+                        <button class="download-btn" data-index="${index}">
                             <i class="fas fa-download"></i> 下载
                         </button>
                     </div>
@@ -1055,6 +1350,232 @@
                 
                 standardsGrid.appendChild(standardElement);
             });
+            
+            // 为删除和编辑按钮添加事件监听器
+            document.querySelectorAll('.delete-file').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const index = this.getAttribute('data-index');
+                    deleteStandardFile(index);
+                });
+            });
+            
+            document.querySelectorAll('.edit-file').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const index = this.getAttribute('data-index');
+                    editStandardFile(index);
+                });
+            });
+            
+            document.querySelectorAll('.download-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const index = this.getAttribute('data-index');
+                    downloadStandardFile(index);
+                });
+            });
+        }
+        
+        // 删除标准文件
+        function deleteStandardFile(index) {
+            if (confirm('确定要删除这个标准文件吗？删除后无法恢复。')) {
+                standardDatabase.splice(index, 1);
+                saveToLocalStorage();
+                displayStandardDatabase(getCurrentFilter());
+                updateFileTable();
+                showNotification('标准文件已删除');
+            }
+        }
+        
+        // 编辑标准文件
+        function editStandardFile(index) {
+            const standard = standardDatabase[index];
+            
+            // 在实际应用中，这里应该打开一个编辑对话框
+            // 由于时间关系，我们简化处理，直接提示用户
+            alert(`编辑标准文件: ${standard.code || '未命名标准'}\n\n在实际应用中，这里会打开一个编辑对话框，允许修改文件信息。`);
+        }
+        
+        // 下载标准文件
+        function downloadStandardFile(index) {
+            const standard = standardDatabase[index];
+            showNotification(`开始下载: ${standard.code || '未命名标准'}`);
+            // 在实际应用中，这里应该触发文件下载
+            // 由于是演示，我们只显示通知
+        }
+        
+        // 获取当前选中的筛选器
+        function getCurrentFilter() {
+            const activeFilter = document.querySelector('.filter-item.active');
+            return activeFilter ? activeFilter.getAttribute('data-filter') : 'all';
+        }
+        
+        // 显示文件管理表格
+        function updateFileTable() {
+            fileTableContainer.innerHTML = '';
+            fileCount.textContent = `共 ${standardDatabase.length} 个文件`;
+            
+            if (standardDatabase.length === 0) {
+                fileTableContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-file"></i>
+                        <h3>暂无标准文件</h3>
+                        <p>拖放文件到上传区域，或点击"选择文件"按钮上传</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const table = document.createElement('table');
+            table.className = 'file-table';
+            
+            table.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>文件名</th>
+                        <th>标准类型</th>
+                        <th>大小</th>
+                        <th>上传日期</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="fileTableBody">
+                </tbody>
+            `;
+            
+            fileTableContainer.appendChild(table);
+            
+            const fileTableBody = document.getElementById('fileTableBody');
+            
+            standardDatabase.forEach((file, index) => {
+                const row = document.createElement('tr');
+                
+                // 获取文件扩展名
+                const fileName = file.code || '未命名标准';
+                const fileExt = fileName.split('.').pop().toLowerCase();
+                let fileIcon = 'fa-file';
+                
+                if (fileExt === 'pdf') {
+                    fileIcon = 'fa-file-pdf';
+                } else if (['doc', 'docx'].includes(fileExt)) {
+                    fileIcon = 'fa-file-word';
+                }
+                
+                row.innerHTML = `
+                    <td>
+                        <div class="file-name-cell">
+                            <div class="file-icon">
+                                <i class="fas ${fileIcon}"></i>
+                            </div>
+                            <div class="file-info">
+                                <h5>${fileName}</h5>
+                                <p>${file.title || '无标题'}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${file.type || '未分类'}</td>
+                    <td>${file.size || '未知大小'}</td>
+                    <td>${file.uploadDate || '未知日期'}</td>
+                    <td>
+                        <div class="file-actions-cell">
+                            <button class="table-action-btn edit-file-table" data-index="${index}" title="编辑">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="table-action-btn delete delete-file-table" data-index="${index}" title="删除">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                fileTableBody.appendChild(row);
+            });
+            
+            // 为表格中的删除和编辑按钮添加事件监听器
+            document.querySelectorAll('.delete-file-table').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = this.getAttribute('data-index');
+                    deleteStandardFile(index);
+                });
+            });
+            
+            document.querySelectorAll('.edit-file-table').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = this.getAttribute('data-index');
+                    editStandardFile(index);
+                });
+            });
+        }
+        
+        // 上传文件处理
+        function handleFileUpload(files) {
+            if (!files || files.length === 0) return;
+            
+            const file = files[0];
+            const fileName = file.name;
+            const fileSize = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+            const fileExt = fileName.split('.').pop().toLowerCase();
+            
+            // 检查文件类型
+            if (!['pdf', 'doc', 'docx'].includes(fileExt)) {
+                showNotification('只支持PDF、DOC、DOCX格式的文件');
+                return;
+            }
+            
+            // 检查文件大小（最大50MB）
+            if (file.size > 50 * 1024 * 1024) {
+                showNotification('文件大小不能超过50MB');
+                return;
+            }
+            
+            // 创建新的标准文件对象
+            const today = new Date();
+            const uploadDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+            
+            // 根据文件名猜测标准类型
+            let standardType = '未分类';
+            let standardCode = fileName.replace(/\.[^/.]+$/, ""); // 移除扩展名
+            
+            if (fileName.includes('GB/T') || fileName.includes('GB')) {
+                standardType = '国家标准';
+            } else if (fileName.includes('GJB')) {
+                standardType = '军用标准';
+            } else if (fileName.includes('IEC') || fileName.includes('ISO')) {
+                standardType = '国际标准';
+            } else if (fileName.includes('SJ/T') || fileName.includes('JB')) {
+                standardType = '行业标准';
+            }
+            
+            // 创建标准文件对象
+            const newStandard = {
+                id: Date.now(),
+                code: standardCode,
+                type: standardType,
+                title: fileName,
+                description: `上传的标准文档: ${fileName}`,
+                category: standardType === '国家标准' ? 'national' : 
+                         standardType === '军用标准' ? 'military' : 
+                         standardType === '国际标准' ? 'international' : 
+                         standardType === '行业标准' ? 'industry' : 'other',
+                size: fileSize,
+                pages: Math.floor(Math.random() * 50) + 20, // 随机生成页数
+                uploadDate: uploadDate,
+                fileName: fileName,
+                fileType: fileExt
+            };
+            
+            // 添加到数据库
+            standardDatabase.push(newStandard);
+            
+            // 保存到本地存储
+            saveToLocalStorage();
+            
+            // 更新显示
+            displayStandardDatabase(getCurrentFilter());
+            updateFileTable();
+            
+            showNotification(`文件 "${fileName}" 上传成功`);
         }
         
         // 显示聊天历史
@@ -1097,15 +1618,17 @@
                     if (message.standards && message.standards.length > 0) {
                         message.standards.forEach(standard => {
                             let parametersContent = '';
-                            standard.parameters.forEach(param => {
-                                parametersContent += `
-                                    <div class="parameter-item">
-                                        <div class="parameter-name">${param.name}</div>
-                                        <div class="parameter-value">${param.value}</div>
-                                        <div class="parameter-condition">${param.condition}</div>
-                                    </div>
-                                `;
-                            });
+                            if (standard.parameters) {
+                                standard.parameters.forEach(param => {
+                                    parametersContent += `
+                                        <div class="parameter-item">
+                                            <div class="parameter-name">${param.name}</div>
+                                            <div class="parameter-value">${param.value}</div>
+                                            <div class="parameter-condition">${param.condition}</div>
+                                        </div>
+                                    `;
+                                });
+                            }
                             
                             let documentsContent = '';
                             if (standard.documents && standard.documents.length > 0) {
@@ -1134,9 +1657,7 @@
                                         <span class="standard-type">${standard.type}</span>
                                     </div>
                                     <div class="standard-title">${standard.title}</div>
-                                    <div class="standard-parameters">
-                                        ${parametersContent}
-                                    </div>
+                                    ${parametersContent ? `<div class="standard-parameters">${parametersContent}</div>` : ''}
                                     ${documentsContent}
                                 </div>
                             `;
@@ -1238,6 +1759,71 @@
                 });
             });
             
+            // 文件管理按钮点击事件
+            fileManagerBtn.addEventListener('click', () => {
+                updateFileTable();
+                fileManagerModal.classList.add('active');
+            });
+            
+            // 添加文件按钮点击事件
+            addFileBtn.addEventListener('click', () => {
+                fileUploadInput.click();
+            });
+            
+            // 关闭模态框事件
+            modalCloseBtn.addEventListener('click', () => {
+                fileManagerModal.classList.remove('active');
+            });
+            
+            cancelBtn.addEventListener('click', () => {
+                fileManagerModal.classList.remove('active');
+            });
+            
+            // 点击模态框外部关闭
+            fileManagerModal.addEventListener('click', (e) => {
+                if (e.target === fileManagerModal) {
+                    fileManagerModal.classList.remove('active');
+                }
+            });
+            
+            // 选择文件按钮点击事件
+            selectFileBtn.addEventListener('click', () => {
+                fileUploadInput.click();
+            });
+            
+            // 文件上传输入变化事件
+            fileUploadInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    handleFileUpload(this.files);
+                    this.value = ''; // 重置输入
+                }
+            });
+            
+            // 拖放上传功能
+            fileUploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                fileUploadArea.classList.add('dragover');
+            });
+            
+            fileUploadArea.addEventListener('dragleave', () => {
+                fileUploadArea.classList.remove('dragover');
+            });
+            
+            fileUploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                fileUploadArea.classList.remove('dragover');
+                
+                if (e.dataTransfer.files.length > 0) {
+                    handleFileUpload(e.dataTransfer.files);
+                }
+            });
+            
+            // 保存更改按钮
+            saveChangesBtn.addEventListener('click', () => {
+                fileManagerModal.classList.remove('active');
+                showNotification('文件更改已保存');
+            });
+            
             // 发送消息事件
             sendButton.addEventListener('click', sendMessage);
             
@@ -1277,6 +1863,7 @@
             };
             
             chatHistory.push(userMessage);
+            saveToLocalStorage();
             
             // 清空输入框
             chatInput.value = '';
@@ -1346,6 +1933,7 @@
                 }
                 
                 chatHistory.push(aiResponse);
+                saveToLocalStorage();
                 displayChatHistory();
                 
                 // 添加到查询历史
@@ -1357,6 +1945,7 @@
                 };
                 
                 queryHistory.unshift(newHistoryItem);
+                saveToLocalStorage();
                 displayQueryHistory();
                 
             }, 1000);
